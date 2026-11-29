@@ -21,7 +21,9 @@ window.LBL = {
     // every switch off and strips the checkout URLs (scripts/build.mjs).
     // 2026-11-29: Biweekly + Weekly enabled on lblounge.com after DNS + HTTPS verified (DeniStack approval).
     // 2026-11-29: Signature enabled (George approved all three; booking via Instagram message).
-    enrollment: { biweekly: false, weekly: false, signature: false },
+    // 2026-11-29: prices raised to $65 / $80 / $140 (no members at old prices). Weekly paused until its Square
+    // description says "Renews automatically at $140 per month until canceled" (scripts/wait-weekly-square.mjs).
+    previewBuild: true, enrollment: { biweekly: false, weekly: false, signature: false },
   },
 
   business: {
@@ -77,14 +79,14 @@ window.LBL = {
   membershipStatus: "approved", // George approved prices and terms (confirmed by DeniStack 2026-11-29)
   memberships: [
     {
-      id: "biweekly", name: "Biweekly Cut", price: 59, checkoutUrl: null,
+      id: "biweekly", name: "Biweekly Cut", price: 65, checkoutUrl: null,
       line: "Two regular haircuts every billing cycle.",
       allowance: { service: "regular", count: 2 },
       frequency: "2 haircuts per billing cycle",
       bookService: "regular",
     },
     {
-      id: "signature", name: "Signature", price: 75, checkoutUrl: null,
+      id: "signature", name: "Signature", price: 80, checkoutUrl: null,
       line: "Fade and beard, kept sharp.",
       allowance: { service: "fadebeard", count: 2 },
       frequency: "2 fade & beard visits per billing cycle",
@@ -92,7 +94,7 @@ window.LBL = {
       bookVia: "instagram", // members message @lugobarberlounge to book (approved 2026-11-29)
     },
     {
-      id: "weekly", name: "Weekly Cut", price: 119, featured: true, checkoutUrl: null,
+      id: "weekly", name: "Weekly Cut", price: 140, featured: true, checkoutUrl: null,
       line: "Four regular haircuts every billing cycle.",
       allowance: { service: "regular", count: 4 },
       frequency: "4 haircuts per billing cycle",

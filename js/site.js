@@ -48,9 +48,11 @@
          aria-label="Join Membership: ${esc(t.name)}, ${money(t.price)} per month, secure checkout on Square (opens in a new tab)">Join Membership</a>`
     : `<button type="button" class="btn btn-tier btn-join" disabled aria-describedby="tier-join-note-${t.id}">Join Membership <span class="sr-only">for ${esc(t.name)}</span></button>
        <p class="join-note" id="tier-join-note-${t.id}">${joinNote(t)}</p>`;
-  // Why a Join button is disabled (only happens in the review preview build, or before approval).
+  // Why a Join button is disabled: before approval, in the review preview, or a plan paused on the live site.
   function joinNote() {
-    return proposed() ? "Enrollment opens once the shop approves this membership." : "Online checkout is turned off on this page.";
+    if (proposed()) return "Enrollment opens once the shop approves this membership.";
+    if (D.site.previewBuild) return "Online checkout is turned off on this page.";
+    return "Online enrollment for this plan is temporarily paused.";
   }
 
   const R = {
