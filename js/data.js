@@ -5,8 +5,8 @@
  *            (supplied by George, 2026-11-28; links verified signed-out by scripts/check-booking-links.mjs).
  * NOT CONFIRMED (flagged in the UI, never invented):
  *   - service prices: `price: null` until confirmed -> shown as "Price on booking page"
- *   - phone/email/hours
- *   - memberships: PROPOSED; enrollment is demo-only
+ *   - phone/hours; email hidden until the mailbox is verified to receive mail
+ *   - memberships: PROPOSED; Square checkout links stored, every "Join Membership" button disabled until approved
  *   - reviews: none shown until a verified source is connected
  */
 window.LBL = {
@@ -15,6 +15,13 @@ window.LBL = {
   site: {
     productionOrigin: "https://lblounge.com",
     launchStatus: "pre-launch", // "pre-launch" | "live" — only switched after explicit approval
+    // Per-tier switch for the "Join Membership" button (opens that tier's Square checkout).
+    // A button is live only when ALL of these hold: membershipStatus === "approved", the switch below is
+    // true, the tier has a checkoutUrl, and the tier has a booking path (bookService). The review preview
+    // build forces every switch off and strips the checkout URLs (scripts/build.mjs).
+    // Gate: Biweekly + Weekly after DeniStack confirms George approved prices and terms.
+    //       Signature additionally needs George to confirm its Calendly service.
+    enrollment: { biweekly: false, weekly: false, signature: false },
   },
 
   business: {
@@ -23,7 +30,8 @@ window.LBL = {
     city: "Peabody, MA 01960",
     mapsQuery: "31 Central St, Store 1, Peabody, MA 01960",
     phone: null,
-    email: "hello@lblounge.com",   // supplied 2026-11-28. NOTE: lblounge.com has no MX records yet — mail will not deliver until email is set up
+    email: null,   // supplied 2026-11-28. lblounge.com has no MX records (checked 2026-11-29): mail does not deliver yet
+    emailVerified: false,           // hidden on every page until a test message is confirmed received
     instagram: "lugobarberlounge", // verified 2026-11-28: instagram.com/lugobarberlounge = Lugo Barber Lounge, 31 Central St
     hours: null,
   },
@@ -59,29 +67,31 @@ window.LBL = {
     { id: "fadebeard", name: "Bald Fade with Beard", mins: null, price: null, bookingUrl: null },
   ],
 
-  // PROPOSED tiers (revised 2026-11-28). Provisional — require barber approval. Enrollment is demo-only.
+  // PROPOSED tiers (revised 2026-11-28). Provisional — require barber approval.
+  // Billing: Square subscriptions. Each tier's checkoutUrl was opened signed-out on 2026-11-29 and shows
+  // the matching plan name and monthly price (scripts/check-square-links.mjs). George tracks redemptions.
   // Rules (see public/js/eligibility.js): billed monthly; `allowance.count` visits of `allowance.service`
   // per billing cycle; visits counted by appointment date; allowance resets on the monthly renewal
   // date; unused visits expire (no rollover).
   // `bookService` = the service whose booking link members use (null => pending).
-  membershipStatus: "proposed",
+  membershipStatus: "proposed", // "proposed" | "approved" — set to approved only after George approves prices and terms
   memberships: [
     {
-      id: "biweekly", name: "Biweekly Cut", price: 59, stripePriceEnv: "STRIPE_PRICE_BIWEEKLY",
+      id: "biweekly", name: "Biweekly Cut", price: 59, checkoutUrl: null,
       line: "Two regular haircuts every billing cycle.",
       allowance: { service: "regular", count: 2 },
       frequency: "2 haircuts per billing cycle",
       bookService: "regular",
     },
     {
-      id: "signature", name: "Signature", price: 75, stripePriceEnv: "STRIPE_PRICE_SIGNATURE",
+      id: "signature", name: "Signature", price: 75, checkoutUrl: null,
       line: "Fade and beard, kept sharp.",
       allowance: { service: "fadebeard", count: 2 },
       frequency: "2 fade & beard visits per billing cycle",
       bookService: null, // pending: George to confirm which event covers Bald Fade with Beard
     },
     {
-      id: "weekly", name: "Weekly Cut", price: 119, featured: true, stripePriceEnv: "STRIPE_PRICE_WEEKLY",
+      id: "weekly", name: "Weekly Cut", price: 119, featured: true, checkoutUrl: null,
       line: "Four regular haircuts every billing cycle.",
       allowance: { service: "regular", count: 4 },
       frequency: "4 haircuts per billing cycle",
@@ -89,11 +99,14 @@ window.LBL = {
     },
   ],
   membershipTerms: [
-    "Billed monthly from the day your membership is activated. Cancel any time, effective at the end of the paid billing cycle.",
-    "Each membership includes a set number of visits per billing cycle. Visits count by appointment date.",
-    "Your visit allowance resets on your monthly renewal date. Unused visits expire and do not roll over.",
+    "Memberships renew automatically each month until canceled. Billing is handled securely by Square.",
+    "Visits count in the billing cycle when the appointment takes place.",
+    "Unused visits expire at renewal and do not roll over.",
+    "Extra visits are charged at the regular service price.",
     "Member-only and non-transferable. Gratuity not included.",
   ],
+  // Shown before checkout (linked from every Join Membership button). Proposed wording: George to confirm.
+  membershipCancel: "Cancel any time before your next renewal date: tell George at the shop or message @lugobarberlounge on Instagram, and he will cancel the subscription in Square so you are not charged again. Your current paid billing cycle stays active until it ends.",
 
   // Google listing supplied by DeniStack (2026-11-28). Verified signed-out: the share link resolves to
   // Google entity /g/11sdsmwk5z = "Lugo barber Lounge", 31 Central St, Peabody, MA 01960 (Google Maps).

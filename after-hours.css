@@ -125,9 +125,10 @@ section { padding: var(--s-9) 0; }
 .tier-price { grid-area: price; justify-content: end; }
 .tier-amt { display: block; font: 400 clamp(2.6rem, 5vw, 4.2rem)/1 var(--font-display); }
 .tier-per { font-size: .7rem; letter-spacing: .22em; text-transform: uppercase; color: var(--ink-soft); }
-.btn-tier { grid-area: cta; justify-self: end; background: transparent; color: var(--ink); border-color: var(--line); }
+.tier-join { grid-area: cta; justify-self: end; width: 300px; max-width: 100%; }
+.btn-tier { width: 100%; background: transparent; color: var(--ink); border-color: var(--line); }
 .btn-tier:hover { border-color: var(--accent); color: var(--accent); background: transparent; }
-.tier.is-featured .btn-tier { background: var(--accent); color: var(--char-900); border-color: var(--accent); }
+.tier.is-featured .btn-tier:not([disabled]) { background: var(--accent); color: var(--char-900); border-color: var(--accent); }
 .compare thead th { font-family: var(--font-display); }
 
 /* Booking — split screen */
@@ -166,7 +167,10 @@ section { padding: var(--s-9) 0; }
   .svc { grid-auto-flow: row; grid-template-columns: 1fr auto; gap: .6rem var(--s-5); }
   .svc-name { grid-column: 1 / -1; }
   .svc-mins { text-align: left; }
-  .tier { grid-template-columns: 1fr auto; grid-template-areas: "idx idx" "name price" "line line" "inc inc" "val val" "book cta"; }
+  .tier { grid-template-columns: 1fr auto; grid-template-areas: "idx idx" "name price" "line line" "inc inc" "val val" "book book" "cta cta"; }
+  .tier-join { justify-self: stretch; width: auto; grid-template-columns: minmax(220px, 300px) 1fr; column-gap: var(--s-5); }
+  .tier-join .join-note { grid-column: 1; }
+  .tier-billing { grid-column: 2; grid-row: 1 / span 2; }
   .tier-index { grid-template-columns: auto auto; justify-content: start; gap: var(--s-4); padding: 0; }
   .book { grid-template-columns: 1fr; }
   .book-media { min-height: 46vh; }
@@ -191,7 +195,9 @@ section { padding: var(--s-9) 0; }
   .intro-cols { grid-template-columns: 1fr; gap: var(--s-4); margin-left: 0; }
   .intro .flag { margin-left: 0; }
   .tier-price { justify-content: start; }
-  .tier-value, .btn-tier { grid-column: 1 / -1; justify-self: stretch; }
+  .tier-value, .tier-join { grid-column: 1 / -1; justify-self: stretch; }
+  .tier-join { grid-template-columns: 1fr; }
+  .tier-billing { grid-column: auto; grid-row: auto; }
   .tier { grid-template-areas: "idx idx" "name name" "price price" "line line" "inc inc" "val val" "book book" "cta cta"; padding: var(--s-6) 0; }
   .visit-grid { grid-template-columns: 1fr; }
   .footer-in { flex-direction: column; }

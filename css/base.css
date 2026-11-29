@@ -126,12 +126,18 @@ button { font: inherit; color: inherit; }
 .tier-terms ul { display: grid; gap: .35rem; }
 .tier-terms li::before { content: "— "; color: var(--accent); }
 
-/* ---- Enrollment dialog ------------------------------------------------- */
-.enroll-dialog { max-width: min(460px, 92vw); padding: var(--s-7) var(--s-6); border: 1px solid var(--line); background: var(--bg-alt); color: var(--ink); border-radius: var(--radius); }
-.enroll-dialog::backdrop { background: rgba(18, 17, 16, .6); backdrop-filter: blur(3px); }
-.enroll-dialog h3 { font: 400 2rem/1.1 var(--font-display); margin: .8rem 0 .6rem; }
-.enroll-dialog p { margin-bottom: 1rem; color: var(--ink-soft); }
-.enroll-dialog .enroll-tier { color: var(--ink); font-weight: 600; }
+/* ---- Membership enrollment (Square) --------------------------------- */
+.tier-join { display: grid; gap: .7rem; align-content: start; }
+.btn-join[disabled] { cursor: not-allowed; background: transparent; color: var(--ink-soft); border-color: var(--line); border-style: dashed; }
+.btn-join[disabled]:hover { background: transparent; color: var(--ink-soft); }
+a.btn-join::after { content: "↗"; font-size: .9em; letter-spacing: 0; }
+.join-note { font-size: .74rem; letter-spacing: .04em; color: var(--ink-soft); margin: 0; }
+.tier-billing { font-size: .78rem; line-height: 1.5; color: var(--ink-soft); margin: 0; }
+.tier-billing a, .tier-cancel a { color: var(--ink); text-decoration: underline; text-underline-offset: .2em; }
+.tier-terms { grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: var(--s-6); }
+.tier-terms > div { display: grid; gap: var(--s-3); align-content: start; }
+.tier-cancel { scroll-margin-top: 110px; }
+.tier-cancel:target, .tier-cancel:focus { outline: 1px solid var(--accent); outline-offset: 8px; }
 
 /* ---- Hours / address ----------------------------------------------------- */
 .hours { border-collapse: collapse; width: 100%; }

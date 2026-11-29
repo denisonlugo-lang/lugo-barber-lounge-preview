@@ -13,12 +13,12 @@
 
   const flag = text => `<span class="flag" role="note">${esc(text)}</span>`;
 
-  // Instagram + email links from data.js (rendered only when set).
+  // Instagram + email links from data.js. Email renders only once the mailbox is verified (emailVerified).
   const socialLinks = (cls = "contact-social") => {
     const b = D.business, out = [];
     if (b.instagram) out.push(`<a class="link-ig" href="https://www.instagram.com/${encodeURIComponent(b.instagram)}/" target="_blank" rel="noopener"
         aria-label="Lugo Barber Lounge on Instagram, @${esc(b.instagram)} (opens in a new tab)">@${esc(b.instagram)}</a>`);
-    if (b.email) out.push(`<a class="link-mail" href="mailto:${esc(b.email)}">${esc(b.email)}</a>`);
+    if (b.email && b.emailVerified) out.push(`<a class="link-mail" href="mailto:${esc(b.email)}">${esc(b.email)}</a>`);
     return out.length ? `<p class="${cls}">${out.join('<span aria-hidden="true"> · </span>')}</p>` : "";
   };
 
@@ -27,6 +27,17 @@
     ? `<a class="${cls}" href="${esc(s.bookingUrl)}" target="_blank" rel="noopener"
          aria-label="${esc(label)} ${esc(s.name)}${s.mins ? `, ${s.mins} minutes` : ""}, on Calendly (opens in a new tab)">${esc(label)}</a>`
     : `<span class="svc-pending">Booking link pending</span>`;
+
+  // Membership enrollment is live only when the memberships are approved, the tier's switch is on,
+  // and the tier has both a Square checkout link and a booking path. Otherwise the button is disabled.
+  const proposed = () => D.membershipStatus !== "approved";
+  const statusTag = (text = "Proposed") => proposed() ? ` <span class="tier-status">${text}</span>` : "";
+  const joinOpen = t => !proposed() && !!(D.site.enrollment || {})[t.id] && !!t.checkoutUrl && !!t.bookService;
+  const joinButton = t => joinOpen(t)
+    ? `<a class="btn btn-tier btn-join" href="${esc(t.checkoutUrl)}" target="_blank" rel="noopener" aria-describedby="tier-terms-${t.id}"
+         aria-label="Join Membership: ${esc(t.name)}, ${money(t.price)} per month, secure checkout on Square (opens in a new tab)">Join Membership</a>`
+    : `<button type="button" class="btn btn-tier btn-join" disabled aria-describedby="tier-join-note-${t.id}">Join Membership <span class="sr-only">for ${esc(t.name)}</span></button>
+       <p class="join-note" id="tier-join-note-${t.id}">Enrollment opens once the shop approves this membership.</p>`;
 
   const R = {
     // Service menu: one row per service, each with its own Book link (or "Booking link pending").
@@ -50,7 +61,7 @@
         const a = t.allowance, svc = D.svc(a.service), val = D.tierValue(t);
         return `
         <article class="tier${t.featured ? " is-featured" : ""}" aria-labelledby="tier-${t.id}">
-          <p class="tier-index">${String(i + 1).padStart(2, "0")} <span class="tier-status">Proposed</span></p>
+          <p class="tier-index">${String(i + 1).padStart(2, "0")}${statusTag()}</p>
           <h3 class="tier-name" id="tier-${t.id}">${esc(t.name)}</h3>
           <p class="tier-line">${esc(t.line)}</p>
           <div class="tier-price">
@@ -65,9 +76,13 @@
           <p class="tier-book">Members book: ${t.bookService
             ? `<a class="link-arrow" href="#svc-${t.bookService}">${esc(D.svc(t.bookService).name)}</a>`
             : `<span class="svc-pending">booking link pending George's confirmation</span>`}</p>
-          <button type="button" class="btn btn-tier" data-enroll="${t.id}" aria-haspopup="dialog">
-            Demo enrollment <span class="sr-only">for ${esc(t.name)}</span>
-          </button>
+          <div class="tier-join">
+            ${joinButton(t)}
+            <p class="tier-billing" id="tier-terms-${t.id}">Renews automatically at ${money(t.price)}/month until canceled.
+              Visits count in the billing cycle when the appointment takes place. Unused visits expire at renewal and do not roll over.
+              Extra visits are charged at the regular service price. Billing by Square.
+              <a href="#membership-cancel">How to cancel</a></p>
+          </div>
         </article>`;
       }).join("");
 
@@ -77,7 +92,7 @@
       const rows = T.map(t => {
         const svc = D.svc(t.allowance.service), val = D.tierValue(t);
         return `<tr${t.featured ? ' class="is-featured"' : ""}>
-          <th scope="row">${esc(t.name)} <span class="tier-status">Proposed</span></th>
+          <th scope="row">${esc(t.name)}${statusTag()}</th>
           <td data-label="Monthly price"><strong>${money(t.price)}</strong> / month</td>
           <td data-label="Visit frequency">${esc(t.frequency)}</td>
           <td data-label="Included service">${esc(svc.name)}${typeof svc.price === "number" ? ` <span class="muted">${money(svc.price)}</span>` : ""}</td>
@@ -91,32 +106,18 @@
         <div class="compare-wrap" role="region" aria-label="Membership comparison" tabindex="0">
           <table class="compare compare-rows">
             <caption>Compare memberships
-              <span class="muted">Billed monthly. Visits count by appointment date, the allowance resets on your monthly renewal date, and unused visits expire without rollover.</span></caption>
+              <span class="muted">Renews monthly until canceled. Visits count in the billing cycle when the appointment takes place, and unused visits expire at renewal without rollover.</span></caption>
             <thead><tr><th scope="col">Membership</th><th scope="col">Monthly price</th><th scope="col">Visit frequency</th><th scope="col">Included service</th>${showValue ? `<th scope="col">Standard value / cycle</th>` : ""}<th scope="col">Members book</th></tr></thead>
             <tbody>${rows}</tbody>
           </table>
         </div>
-        <div class="tier-terms"><p class="tier-terms-h">Proposed terms</p>
-          <ul>${D.membershipTerms.map(t => `<li>${esc(t)}</li>`).join("")}</ul></div>
-        ${flag("Proposed — all membership prices and rules require barber approval")}
-        <dialog class="enroll-dialog" aria-labelledby="enroll-h">
-          <form method="dialog">
-            <p class="eyebrow">Demonstration only</p>
-            <h3 id="enroll-h">Enrollment isn't open yet</h3>
-            <p class="enroll-tier"></p>
-            <p>These memberships are proposals awaiting the barber's approval. No account is
-            created and no payment is taken. Once approved, this button will open a secure
-            Stripe Checkout page (in test mode first).</p>
-            <button class="btn btn-primary" value="close">Close</button>
-          </form>
-        </dialog>`;
-
-      const dlg = el.querySelector(".enroll-dialog");
-      el.querySelectorAll("[data-enroll]").forEach(b => b.addEventListener("click", () => {
-        const t = T.find(x => x.id === b.dataset.enroll);
-        dlg.querySelector(".enroll-tier").textContent = `${t.name}: ${money(t.price)} per month, ${t.frequency} (proposed)`;
-        dlg.showModal();
-      }));
+        <div class="tier-terms" id="membership-terms">
+          <div><p class="tier-terms-h">${proposed() ? "Proposed membership terms" : "Membership terms"}</p>
+            <ul>${D.membershipTerms.map(t => `<li>${esc(t)}</li>`).join("")}</ul></div>
+          <div class="tier-cancel" id="membership-cancel" tabindex="-1"><p class="tier-terms-h">How to cancel</p>
+            <p>${esc(D.membershipCancel)}</p></div>
+        </div>
+        ${proposed() ? flag("Proposed — membership prices and terms require the barber's approval. Enrollment is not open yet.") : ""}`;
     },
 
     // Booking section: how booking works + member booking paths. Per-service links live in the menu.
@@ -134,7 +135,7 @@
           <a class="btn btn-primary btn-lg" href="#services">Choose a service</a>
         </div>
         <div class="booking-members">
-          <p class="booking-members-h">Members <span class="tier-status">Proposed memberships · enrollment demo-only</span></p>
+          <p class="booking-members-h">Members${statusTag("Proposed memberships · enrollment not open yet")}</p>
           <ul>${members}</ul>
         </div>`;
     },
