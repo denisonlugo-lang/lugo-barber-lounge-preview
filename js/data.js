@@ -6,7 +6,7 @@
  * NOT CONFIRMED (flagged in the UI, never invented):
  *   - service prices: `price: null` until confirmed -> shown as "Price on booking page"
  *   - phone/hours; email hidden until the mailbox is verified to receive mail
- *   - memberships: PROPOSED; Square checkout links stored, every "Join Membership" button disabled until approved
+ *   - memberships: APPROVED; Square links stored; Join buttons stay off until each switch is enabled
  *   - reviews: none shown until a verified source is connected
  */
 window.LBL = {
@@ -67,14 +67,14 @@ window.LBL = {
     { id: "fadebeard", name: "Bald Fade with Beard", mins: null, price: null, bookingUrl: null },
   ],
 
-  // PROPOSED tiers (revised 2026-11-28). Provisional — require barber approval.
+  // Tiers APPROVED by George 2026-11-29 (prices + terms). Enrollment switches below are still off.
   // Billing: Square subscriptions. Each tier's checkoutUrl was opened signed-out on 2026-11-29 and shows
   // the matching plan name and monthly price (scripts/check-square-links.mjs). George tracks redemptions.
   // Rules (see public/js/eligibility.js): billed monthly; `allowance.count` visits of `allowance.service`
   // per billing cycle; visits counted by appointment date; allowance resets on the monthly renewal
   // date; unused visits expire (no rollover).
   // `bookService` = the service whose booking link members use (null => pending).
-  membershipStatus: "proposed", // "proposed" | "approved" — set to approved only after George approves prices and terms
+  membershipStatus: "approved", // George approved prices and terms (confirmed by DeniStack 2026-11-29)
   memberships: [
     {
       id: "biweekly", name: "Biweekly Cut", price: 59, checkoutUrl: null,

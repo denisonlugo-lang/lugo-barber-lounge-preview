@@ -37,7 +37,13 @@
     ? `<a class="btn btn-tier btn-join" href="${esc(t.checkoutUrl)}" target="_blank" rel="noopener" aria-describedby="tier-terms-${t.id}"
          aria-label="Join Membership: ${esc(t.name)}, ${money(t.price)} per month, secure checkout on Square (opens in a new tab)">Join Membership</a>`
     : `<button type="button" class="btn btn-tier btn-join" disabled aria-describedby="tier-join-note-${t.id}">Join Membership <span class="sr-only">for ${esc(t.name)}</span></button>
-       <p class="join-note" id="tier-join-note-${t.id}">Enrollment opens once the shop approves this membership.</p>`;
+       <p class="join-note" id="tier-join-note-${t.id}">${joinNote(t)}</p>`;
+  // Why a Join button is still disabled, in plain words.
+  function joinNote(t) {
+    if (proposed()) return "Enrollment opens once the shop approves this membership.";
+    if (!t.bookService) return "Enrollment opens soon, once booking for this membership is set up.";
+    return "Online enrollment opens soon.";
+  }
 
   const R = {
     // Service menu: one row per service, each with its own Book link (or "Booking link pending").
