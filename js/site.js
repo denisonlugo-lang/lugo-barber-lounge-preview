@@ -26,7 +26,7 @@
   const bookLink = (s, label = "Book", cls = "btn btn-book") => s && s.bookingUrl
     ? `<a class="${cls}" href="${esc(s.bookingUrl)}" target="_blank" rel="noopener"
          aria-label="${esc(label)} ${esc(s.name)}${s.mins ? `, ${s.mins} minutes` : ""}, on Calendly (opens in a new tab)">${esc(label)}</a>`
-    : `<span class="svc-pending">Booking link pending</span>`;
+    : `<span class="svc-pending">Booking coming soon</span>`;
 
   // Membership enrollment is live only when the memberships are approved, the tier's switch is on,
   // and the tier has both a Square checkout link and a booking path. Otherwise the button is disabled.
@@ -41,12 +41,12 @@
   // Why a Join button is still disabled, in plain words.
   function joinNote(t) {
     if (proposed()) return "Enrollment opens once the shop approves this membership.";
-    if (!t.bookService) return "Enrollment opens soon, once booking for this membership is set up.";
+    if (!t.bookService) return "Enrollment opens soon.";
     return "Online enrollment opens soon.";
   }
 
   const R = {
-    // Service menu: one row per service, each with its own Book link (or "Booking link pending").
+    // Service menu: one row per service, each with its own Book link (or "Booking coming soon").
     services(el) {
       const items = D.services.map(s => `
         <li class="svc" id="svc-${s.id}">
@@ -57,8 +57,7 @@
           <span class="svc-action">${bookLink(s)}</span>
         </li>`).join("");
       el.innerHTML = `<ol class="svc-list">${items}</ol>
-        <p class="svc-note muted">Booking opens George's Calendly in a new tab.</p>` +
-        (D.pricesConfirmed() ? "" : flag("Prices to be confirmed by the shop — none are shown until confirmed"));
+        <p class="svc-note muted">Booking opens George's Calendly in a new tab.</p>`;
     },
 
     memberships(el) {
@@ -78,10 +77,10 @@
             <li><span class="qty">${a.count}×</span> ${esc(svc.name)} per billing cycle</li>
             <li class="muted">Resets on your monthly renewal date · unused visits expire</li>
           </ul>
-          <p class="tier-value">${val ? `Standard value ${money(val)} per billing cycle at the shop's prices` : "Standard value shown once service prices are confirmed"}</p>
+          ${val ? `<p class="tier-value">Standard value ${money(val)} per billing cycle at the shop's prices</p>` : ""}
           <p class="tier-book">Members book: ${t.bookService
             ? `<a class="link-arrow" href="#svc-${t.bookService}">${esc(D.svc(t.bookService).name)}</a>`
-            : `<span class="svc-pending">booking link pending George's confirmation</span>`}</p>
+            : `<span class="svc-pending">booking coming soon</span>`}</p>
           <div class="tier-join">
             ${joinButton(t)}
             <p class="tier-billing" id="tier-terms-${t.id}">Renews automatically at ${money(t.price)}/month until canceled.
@@ -103,7 +102,7 @@
           <td data-label="Visit frequency">${esc(t.frequency)}</td>
           <td data-label="Included service">${esc(svc.name)}${typeof svc.price === "number" ? ` <span class="muted">${money(svc.price)}</span>` : ""}</td>
           ${showValue ? `<td data-label="Standard value / cycle">${money(val)}</td>` : ""}
-          <td data-label="Members book">${t.bookService ? bookLink(D.svc(t.bookService), "Book", "link-arrow") : `<span class="svc-pending">Pending</span>`}</td>
+          <td data-label="Members book">${t.bookService ? bookLink(D.svc(t.bookService), "Book", "link-arrow") : `<span class="svc-pending">Coming soon</span>`}</td>
         </tr>`;
       }).join("");
 
@@ -132,7 +131,7 @@
       const members = D.memberships.map(t => `
         <li><span class="bk-tier">${esc(t.name)}</span>
           ${t.bookService ? bookLink(D.svc(t.bookService), `Book ${D.svc(t.bookService).name}`, "link-arrow")
-                          : `<span class="svc-pending">Booking link pending George's confirmation</span>`}</li>`).join("");
+                          : `<span class="svc-pending">Booking coming soon</span>`}</li>`).join("");
       el.innerHTML = `
         <div class="booking-how">
           <p class="booking-how-h">Choose your service, then pick a time.</p>
@@ -150,7 +149,9 @@
       const h = D.business.hours;
       el.innerHTML = h
         ? `<table class="hours"><tbody>${h.map(([d, t]) => `<tr><th scope="row">${esc(d)}</th><td>${esc(t)}</td></tr>`).join("")}</tbody></table>`
-        : `<p class="muted">Opening hours to be confirmed with the owner.</p>`;
+        : "";
+      // No hours on file: drop the whole Hours column rather than show a placeholder.
+      if (!h) { const col = el.parentElement; (col && col.querySelector(".col-h") ? col : el).remove(); }
     },
 
     contact(el) {
@@ -159,7 +160,7 @@
       el.innerHTML = `
         <address class="addr">${esc(b.street)}<br>${esc(b.city)}</address>
         <p><a class="link-arrow" href="${maps}" target="_blank" rel="noopener">Get directions</a></p>
-        <p class="muted">${b.phone ? `<a href="tel:${esc(b.phone.replace(/[^\d+]/g, ""))}">${esc(b.phone)}</a>` : "Phone number to be confirmed"}</p>
+        ${b.phone ? `<p class="muted"><a href="tel:${esc(b.phone.replace(/[^\d+]/g, ""))}">${esc(b.phone)}</a></p>` : ""}
         ${socialLinks()}`;
     },
 
@@ -187,7 +188,6 @@
           <p class="reviews-pending-h">Verified client reviews will appear here.</p>
           <p>We only display real reviews pulled from the shop's public profile (for example
           Google), with names and dates intact. Nothing is written for the shop.</p>
-          ${flag("No reviews shown — verified source not yet connected")}
         </div>`;
     },
 

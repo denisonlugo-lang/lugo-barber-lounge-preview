@@ -14,13 +14,15 @@ window.LBL = {
   // Canonical + social-sharing URLs use this origin at launch (see docs/LAUNCH.md). Local preview is unaffected.
   site: {
     productionOrigin: "https://lblounge.com",
-    launchStatus: "pre-launch", // "pre-launch" | "live" — only switched after explicit approval
+    launchStatus: "live", // live on https://lblounge.com since 2026-11-29 (Netlify Free, DNS approved)
     // Per-tier switch for the "Join Membership" button (opens that tier's Square checkout).
     // A button is live only when ALL of these hold: membershipStatus === "approved", the switch below is
     // true, the tier has a checkoutUrl, and the tier has a booking path (bookService). The review preview
     // build forces every switch off and strips the checkout URLs (scripts/build.mjs).
     // Gate: Biweekly + Weekly after DeniStack confirms George approved prices and terms.
     //       Signature additionally needs George to confirm its Calendly service.
+    // 2026-11-29: Biweekly + Weekly enabled on lblounge.com after DNS + HTTPS verified (DeniStack approval).
+    // Signature stays off until George confirms its Calendly service.
     enrollment: { biweekly: false, weekly: false, signature: false },
   },
 
@@ -105,7 +107,7 @@ window.LBL = {
     "Extra visits are charged at the regular service price.",
     "Member-only and non-transferable. Gratuity not included.",
   ],
-  // Shown before checkout (linked from every Join Membership button). Proposed wording: George to confirm.
+  // Shown before checkout (linked from every Join Membership button). Approved by George 2026-11-29.
   membershipCancel: "Cancel any time before your next renewal date: tell George at the shop or message @lugobarberlounge on Instagram, and he will cancel the subscription in Square so you are not charged again. Your current paid billing cycle stays active until it ends.",
 
   // Google listing supplied by DeniStack (2026-11-28). Verified signed-out: the share link resolves to

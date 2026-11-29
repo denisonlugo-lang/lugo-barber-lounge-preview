@@ -74,7 +74,6 @@
           <p>Lugo Barber Lounge is a barbershop at 31 Central Street, Store 1, in Peabody. Book online, take the chair, and let the work speak.</p>
           <p>From a weekly line-up to a full bald fade and beard, every service is finished by hand.</p>
         </div>
-        <p class="flag">Draft introduction copy — to be reviewed with the owner</p>
       </div>
     </section>
 
@@ -160,7 +159,12 @@
 
     <!-- 6. BOOKING -->
     <section class="book" id="book" aria-labelledby="book-h">
-      <div class="book-media ph-frame" role="img" aria-label="Photo placeholder: barber's hands with straight razor, close-up"></div>
+      <picture class="book-media">
+        <source type="image/avif" srcset="./assets/img/gallery-fade-and-beard-480.avif 480w, ./assets/img/gallery-fade-and-beard-800.avif 800w, ./assets/img/gallery-fade-and-beard-1447.avif 1447w" sizes="(max-width: 1024px) 100vw, 50vw">
+        <source type="image/webp" srcset="./assets/img/gallery-fade-and-beard-480.webp 480w, ./assets/img/gallery-fade-and-beard-800.webp 800w, ./assets/img/gallery-fade-and-beard-1447.webp 1447w" sizes="(max-width: 1024px) 100vw, 50vw">
+        <img src="./assets/img/gallery-fade-and-beard-800.jpg" srcset="./assets/img/gallery-fade-and-beard-480.jpg 480w, ./assets/img/gallery-fade-and-beard-800.jpg 800w, ./assets/img/gallery-fade-and-beard-1447.jpg 1447w" sizes="(max-width: 1024px) 100vw, 50vw"
+             width="1447" height="1087" loading="lazy" decoding="async" alt="">
+      </picture>
       <div class="book-copy">
         <p class="sec-no">04</p>
         <h2 id="book-h" class="sec-h">Take the <em>chair.</em></h2>
@@ -192,7 +196,7 @@
     <div class="wrap footer-in">
       <p>Lugo Barber Lounge · 31 Central St, Store 1 · Peabody, MA 01960</p>
       <div data-render="footerContact"></div>
-      <p class="muted">© <span data-year></span> · Design concept by DeniStack</p>
+      <p class="muted">© <span data-year></span> Lugo Barber Lounge · Website by DeniStack</p>
     </div>
   </footer>
 
