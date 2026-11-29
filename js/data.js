@@ -16,13 +16,11 @@ window.LBL = {
     productionOrigin: "https://lblounge.com",
     launchStatus: "live", // live on https://lblounge.com since 2026-11-29 (Netlify Free, DNS approved)
     // Per-tier switch for the "Join Membership" button (opens that tier's Square checkout).
-    // A button is live only when ALL of these hold: membershipStatus === "approved", the switch below is
-    // true, the tier has a checkoutUrl, and the tier has a booking path (bookService). The review preview
-    // build forces every switch off and strips the checkout URLs (scripts/build.mjs).
-    // Gate: Biweekly + Weekly after DeniStack confirms George approved prices and terms.
-    //       Signature additionally needs George to confirm its Calendly service.
+    // A button is live when membershipStatus === "approved", the switch below is true and the tier has a
+    // checkoutUrl. Booking is a separate control (bookService / bookVia). The review preview build forces
+    // every switch off and strips the checkout URLs (scripts/build.mjs).
     // 2026-11-29: Biweekly + Weekly enabled on lblounge.com after DNS + HTTPS verified (DeniStack approval).
-    // Signature stays off until George confirms its Calendly service.
+    // 2026-11-29: Signature enabled (George approved all three; booking via Instagram message).
     enrollment: { biweekly: false, weekly: false, signature: false },
   },
 
@@ -75,7 +73,7 @@ window.LBL = {
   // Rules (see public/js/eligibility.js): billed monthly; `allowance.count` visits of `allowance.service`
   // per billing cycle; visits counted by appointment date; allowance resets on the monthly renewal
   // date; unused visits expire (no rollover).
-  // `bookService` = the service whose booking link members use (null => pending).
+  // `bookService` = the Calendly service members book; `bookVia: "instagram"` = members message the shop to book.
   membershipStatus: "approved", // George approved prices and terms (confirmed by DeniStack 2026-11-29)
   memberships: [
     {
@@ -90,7 +88,8 @@ window.LBL = {
       line: "Fade and beard, kept sharp.",
       allowance: { service: "fadebeard", count: 2 },
       frequency: "2 fade & beard visits per billing cycle",
-      bookService: null, // pending: George to confirm which event covers Bald Fade with Beard
+      bookService: null, // no Calendly event documented for Bald Fade with Beard
+      bookVia: "instagram", // members message @lugobarberlounge to book (approved 2026-11-29)
     },
     {
       id: "weekly", name: "Weekly Cut", price: 119, featured: true, checkoutUrl: null,

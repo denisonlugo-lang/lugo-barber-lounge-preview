@@ -28,21 +28,29 @@
          aria-label="${esc(label)} ${esc(s.name)}${s.mins ? `, ${s.mins} minutes` : ""}, on Calendly (opens in a new tab)">${esc(label)}</a>`
     : `<span class="svc-pending">Booking coming soon</span>`;
 
-  // Membership enrollment is live only when the memberships are approved, the tier's switch is on,
-  // and the tier has both a Square checkout link and a booking path. Otherwise the button is disabled.
+  // Checkout and booking are separate controls.
+  // Checkout (Join Membership) is live when the memberships are approved, the tier's switch is on and it
+  // has a Square checkout link. Booking is independent: a Calendly service (bookService) or, when a tier
+  // has no Calendly event, a "Message us to book" link to the shop's Instagram (bookVia: "instagram").
   const proposed = () => D.membershipStatus !== "approved";
   const statusTag = (text = "Proposed") => proposed() ? ` <span class="tier-status">${text}</span>` : "";
-  const joinOpen = t => !proposed() && !!(D.site.enrollment || {})[t.id] && !!t.checkoutUrl && !!t.bookService;
+  const joinOpen = t => !proposed() && !!(D.site.enrollment || {})[t.id] && !!t.checkoutUrl;
+  const igUrl = () => `https://www.instagram.com/${encodeURIComponent(D.business.instagram)}/`;
+  // Member booking link for a tier: Calendly event, Instagram message link, or nothing.
+  const memberBook = (t, label, cls = "link-arrow") => t.bookService
+    ? bookLink(D.svc(t.bookService), label || `Book ${D.svc(t.bookService).name}`, cls)
+    : t.bookVia === "instagram" && D.business.instagram
+      ? `<a class="${cls} link-ig" href="${igUrl()}" target="_blank" rel="noopener"
+           aria-label="Message us on Instagram to book your ${esc(t.name)} visit, @${esc(D.business.instagram)} (opens in a new tab)">Message us to book</a>`
+      : "";
   const joinButton = t => joinOpen(t)
     ? `<a class="btn btn-tier btn-join" href="${esc(t.checkoutUrl)}" target="_blank" rel="noopener" aria-describedby="tier-terms-${t.id}"
          aria-label="Join Membership: ${esc(t.name)}, ${money(t.price)} per month, secure checkout on Square (opens in a new tab)">Join Membership</a>`
     : `<button type="button" class="btn btn-tier btn-join" disabled aria-describedby="tier-join-note-${t.id}">Join Membership <span class="sr-only">for ${esc(t.name)}</span></button>
        <p class="join-note" id="tier-join-note-${t.id}">${joinNote(t)}</p>`;
-  // Why a Join button is still disabled, in plain words.
-  function joinNote(t) {
-    if (proposed()) return "Enrollment opens once the shop approves this membership.";
-    if (!t.bookService) return "Enrollment opens soon.";
-    return "Online enrollment opens soon.";
+  // Why a Join button is disabled (only happens in the review preview build, or before approval).
+  function joinNote() {
+    return proposed() ? "Enrollment opens once the shop approves this membership." : "Online checkout is turned off on this page.";
   }
 
   const R = {
@@ -78,9 +86,9 @@
             <li class="muted">Resets on your monthly renewal date · unused visits expire</li>
           </ul>
           ${val ? `<p class="tier-value">Standard value ${money(val)} per billing cycle at the shop's prices</p>` : ""}
-          <p class="tier-book">Members book: ${t.bookService
-            ? `<a class="link-arrow" href="#svc-${t.bookService}">${esc(D.svc(t.bookService).name)}</a>`
-            : `<span class="svc-pending">booking coming soon</span>`}</p>
+          ${t.bookService
+            ? `<p class="tier-book">Members book: <a class="link-arrow" href="#svc-${t.bookService}">${esc(D.svc(t.bookService).name)}</a></p>`
+            : memberBook(t) ? `<p class="tier-book">${memberBook(t)}</p>` : ""}
           <div class="tier-join">
             ${joinButton(t)}
             <p class="tier-billing" id="tier-terms-${t.id}">Renews automatically at ${money(t.price)}/month until canceled.
@@ -102,7 +110,7 @@
           <td data-label="Visit frequency">${esc(t.frequency)}</td>
           <td data-label="Included service">${esc(svc.name)}${typeof svc.price === "number" ? ` <span class="muted">${money(svc.price)}</span>` : ""}</td>
           ${showValue ? `<td data-label="Standard value / cycle">${money(val)}</td>` : ""}
-          <td data-label="Members book">${t.bookService ? bookLink(D.svc(t.bookService), "Book", "link-arrow") : `<span class="svc-pending">Coming soon</span>`}</td>
+          <td data-label="Members book">${t.bookService ? bookLink(D.svc(t.bookService), "Book", "link-arrow") : memberBook(t)}</td>
         </tr>`;
       }).join("");
 
@@ -130,8 +138,7 @@
       const live = D.services.filter(s => s.bookingUrl).length;
       const members = D.memberships.map(t => `
         <li><span class="bk-tier">${esc(t.name)}</span>
-          ${t.bookService ? bookLink(D.svc(t.bookService), `Book ${D.svc(t.bookService).name}`, "link-arrow")
-                          : `<span class="svc-pending">Booking coming soon</span>`}</li>`).join("");
+          ${memberBook(t)}</li>`).join("");
       el.innerHTML = `
         <div class="booking-how">
           <p class="booking-how-h">Choose your service, then pick a time.</p>
